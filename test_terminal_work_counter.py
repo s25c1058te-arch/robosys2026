@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Ryoto Sunaga
+# SPDX-FileCopyrightText: 2026 Ryoto Sunaga
 # SPDX-License-Identifier: BSD-3-Clause
 
 import os
+import runpy
 import subprocess
 import sys
 import tempfile
@@ -11,16 +12,16 @@ import unittest
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
-from robosys1 import (
-    count_today_characters,
-    calculate_productivity
-)
+
+SCRIPT = Path(__file__).with_name("terminal_work_counter")
+
+PROGRAM = runpy.run_path(str(SCRIPT))
+
+count_today_characters = PROGRAM["count_today_characters"]
+calculate_productivity = PROGRAM["calculate_productivity"]
 
 
-SCRIPT = Path(__file__).with_name("robosys1.py")
-
-
-class TestRobosys1(unittest.TestCase):
+class TestTerminalWorkCounter(unittest.TestCase):
 
     def setUp(self):
 
@@ -98,8 +99,8 @@ class TestRobosys1(unittest.TestCase):
         with self.assertRaises(ValueError):
             calculate_productivity(-1, 100)
 
-    # ⑧ 引数と標準出力を確認する
-    def test_argument_output(self):
+    # ⑧ 標準入力と標準出力を確認する
+    def test_stdin_output(self):
 
         with tempfile.TemporaryDirectory() as temp_dir:
 
@@ -116,10 +117,10 @@ class TestRobosys1(unittest.TestCase):
             )
 
             result = subprocess.run(
-                [sys.executable, str(SCRIPT), "2"],
+                [sys.executable, str(SCRIPT)],
+                input="2\n",
                 text=True,
                 capture_output=True,
-                stdin=subprocess.DEVNULL,
                 env=env
             )
 
@@ -132,13 +133,17 @@ class TestRobosys1(unittest.TestCase):
                 expected
             )
 
-            self.assertEqual(result.stderr, "")
+            self.assertIn(
+                "作業時間（時間）を入力してください:",
+                result.stderr
+            )
 
-    # ⑨ 0時間を指定したときのエラーを確認する
+    # ⑨ 0時間を入力したときのエラーを確認する
     def test_invalid_hours(self):
 
         result = subprocess.run(
-            [sys.executable, str(SCRIPT), "0"],
+            [sys.executable, str(SCRIPT)],
+            input="0\n",
             text=True,
             capture_output=True
         )
@@ -146,6 +151,7 @@ class TestRobosys1(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
         self.assertIn("エラー", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

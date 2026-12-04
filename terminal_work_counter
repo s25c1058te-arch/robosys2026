@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) 2026 Ryoto Sunaga
+# SPDX-FileCopyrightText: 2026 Ryoto Sunaga
 # SPDX-License-Identifier: BSD-3-Clause
 
 import math
@@ -69,19 +69,26 @@ def calculate_productivity(work_hours, characters):
 
     return characters / work_hours
 
-
 def main():
 
-    # 作業時間をコマンドライン引数から受け取る
-    if len(sys.argv) != 2:
+    # 作業時間を標準入力から受け取る
+    print(
+        "作業時間（時間）を入力してください: ",
+        end="",
+        file=sys.stderr
+    )
+
+    work_hours_text = sys.stdin.readline()
+
+    if not work_hours_text:
         print(
-            "使い方: ./robosys1.py 作業時間（時間）",
+            "エラー：作業時間が入力されませんでした。",
             file=sys.stderr
         )
         return 1
 
     try:
-        work_hours = float(sys.argv[1])
+        work_hours = float(work_hours_text.strip())
 
         if not math.isfinite(work_hours) or work_hours <= 0:
             raise ValueError
